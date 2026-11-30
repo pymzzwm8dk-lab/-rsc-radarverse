@@ -65,3 +65,32 @@ function onScroll(){if(!queued){queued=true;requestAnimationFrame(frame)}}addEve
 if(section){const skip=document.createElement("a");skip.href="#discover";skip.className="rsc-skip";skip.textContent="SKIP DESCENT ↘";skip.setAttribute("aria-label","Skip cinematic descent and explore the artists");document.body.append(skip);const obs=new IntersectionObserver(es=>{es.forEach(e=>{skip.hidden=!e.isIntersecting})},{threshold:.03});obs.observe(section);skip.hidden=true}
 const grid=document.getElementById("rscArtistGrid");if(grid){const input=document.createElement("input");input.className="rsc-file-search";input.type="search";input.setAttribute("aria-label","Search founding artists");input.placeholder="SEARCH THE FOUNDING FIFTEEN...";grid.before(input);input.addEventListener("input",()=>{const q=input.value.toLocaleLowerCase().trim();grid.querySelectorAll(".rsc-artist-tile").forEach(el=>{el.hidden=!el.textContent.toLocaleLowerCase().includes(q)})})}
 });
+
+/* RSC quality pass: coherent navigation, accessible status, functional artist files */
+document.addEventListener("DOMContentLoaded",()=>{
+ const css=document.createElement("style");css.textContent=`
+ .rsc-chamber-head{display:flex;justify-content:space-between;gap:15px;flex-wrap:wrap;align-items:center;padding:18px 0;border-bottom:1px solid #ffffff2b;margin-bottom:25px}
+ .rsc-chamber-head span{font-size:10px;letter-spacing:.2em;color:#8ce8d5}
+ .rsc-profile .rsc-file-section{border-top:1px solid #ffffff26;padding:30px 0}
+ .rsc-file-section h4{font:800 clamp(29px,5vw,45px) 'Barlow Condensed',sans-serif;margin:8px 0 16px}
+ .rsc-file-section p{max-width:720px}
+ .rsc-track{display:flex;justify-content:space-between;gap:16px;padding:12px 0;border-bottom:1px solid #ffffff20;font-size:13px}
+ .rsc-track small{color:#8ce8d5}
+ .rsc-archive{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+ .rsc-archive span{border:1px solid #ffffff42;border-radius:25px;padding:8px 14px;font-size:12px}
+ .rsc-musicfile{background:#1c1010;border-left:3px solid #d55449;padding:24px;margin-top:22px}
+ .rsc-musicfile .eyebrow{color:#ee998e}
+ .rsc-musicfile p{color:#e2d2cd}
+ .rsc-artist-tile:focus-visible{outline:2px solid #8ce8d5;outline-offset:4px}
+ .rsc-form-note{font-size:12px;color:#e4d1aa;line-height:1.7}
+ #rscArtistProfile[hidden]{display:none!important}
+ @media(max-width:650px){.rsc-profile{padding:20px}.rsc-chamber-head{display:block}}
+ `;document.head.append(css);
+ const directory=document.getElementById("rscArtistGrid");
+ if(directory){directory.setAttribute("aria-label","RSC founding artist directory");const count=document.createElement("p");count.className="micro";count.id="rscSearchCount";count.setAttribute("aria-live","polite");count.textContent="15 FOUNDING ARTISTS";directory.before(count);const search=document.querySelector(".rsc-file-search");if(search)search.addEventListener("input",()=>{const n=[...directory.querySelectorAll(".rsc-artist-tile")].filter(x=>!x.hidden).length;count.textContent=n+" OF 15 FOUNDING ARTISTS"})}
+ const profile=document.getElementById("rscArtistProfile");
+ if(profile){profile.setAttribute("tabindex","-1");const watch=new MutationObserver(()=>{if(profile.hidden)return;const h=profile.querySelector("h3");if(!h)return;const isEger=h.textContent.trim().toLowerCase()==="egertton";const sections=profile.querySelectorAll("section");sections.forEach(s=>s.classList.add("rsc-file-section"));if(!profile.querySelector(".rsc-chamber-head")){const head=document.createElement("div");head.className="rsc-chamber-head";head.innerHTML='<span>THE RADAR / INDIVIDUAL ARTIST FILE</span><span>RSC FOUNDING ERA · 2026</span>';profile.prepend(head)}if(isEger&&!profile.querySelector(".rsc-musicfile")){const file=document.createElement("div");file.className="rsc-musicfile";file.innerHTML='<div class="eyebrow">RSC MUSIC FILES / 007 · EDITORIAL ARCHIVE</div><p>Forget incantation music. EGER dey summon wetin no good for these beats! Straight out of Benin City, Edo State, Egertton carved out his own lane with Incantation Music: Afro-Rage, electronic trap loops and ancestral Benin influences. From recording on his phone to KARNAGE and EGER, his sound blends spiritual intensity with moshpit energy.</p><p>Archive highlights: OBOKHIAN, ISSOKAY featuring Hebronola, and MIDNIGHT featuring INDI. Archive labels describe the original feature, not a live release ranking.</p>';const bio=profile.querySelector("h3");bio?.nextElementSibling?.after(file)}});watch.observe(profile,{childList:true});}
+ const nav=document.querySelector(".nav");if(nav){const links=[["THE RADAR","#discover"],["THE FREQUENCY","#editorial"],["THE VAULT","#awards"]];links.forEach(([label,href])=>{const old=[...nav.querySelectorAll("a")].find(a=>a.getAttribute("href")===href);if(old)old.textContent=label});const c=nav.querySelector('a[href="#contact"]');if(c)c.textContent="GET ON THE RADAR"}
+ const form=document.getElementById("rscSubmit");if(form){form.setAttribute("aria-label","Prepare artist submission email");const note=document.getElementById("rscSubmitStatus");if(note){note.classList.add("rsc-form-note");note.setAttribute("role","status")}}
+ const awards=document.getElementById("awards");if(awards){const demo=awards.querySelectorAll("[data-vote]");demo.forEach(x=>x.remove())}
+});
