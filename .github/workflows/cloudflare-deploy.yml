@@ -17,6 +17,19 @@ jobs:
         run: |
           test -n "$CLOUDFLARE_API_TOKEN" || { echo "::error::Missing CLOUDFLARE_API_TOKEN repository secret"; exit 1; }
           test -n "$CLOUDFLARE_ACCOUNT_ID" || { echo "::error::Missing CLOUDFLARE_ACCOUNT_ID repository secret"; exit 1; }
+      - name: Prepare lean deployment assets
+        run: |
+          mkdir -p dist
+          for asset in index.html radarverse.js cinematic.js cinematic.css editorial.js editorial.css artist-research.js artist-profiles.js artist-photography.js rsc-logo.webp; do
+            test -f "$asset" || { echo "::error::Missing website asset: $asset"; exit 1; }
+            cp "$asset" dist/
+          done
+          find dist -type f -printf '%f %s bytes\\n'
+          if find dist -type f -size +25M | grep -q .; then
+            echo "::error::A required website asset exceeds Cloudflare's 25 MB limit"
+            find dist -type f -size +25M
+            exit 1
+          fi
       - name: Deploy static site
         uses: cloudflare/wrangler-action@v3
         with:
