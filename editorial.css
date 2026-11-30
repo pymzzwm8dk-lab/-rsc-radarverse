@@ -1,0 +1,28 @@
+/* RSC RADARVERSE — editorial, artist dossiers, and vault */
+#discover,#editorial,#awards,#contact{position:relative}
+.rsc-dossier{margin:35px 0;padding:clamp(25px,5vw,65px);background:linear-gradient(135deg,#0d201d,#060c0c);border:1px solid #9cdbcc35}
+.rsc-dossier .overline,.rsc-editorial .overline,.rsc-vault-panel .overline{font-size:10px;letter-spacing:.24em;color:#95e6d1}
+.rsc-dossier h3{font:900 clamp(45px,8vw,105px)/.87 'Barlow Condensed',sans-serif;margin:20px 0}
+.rsc-dossier .rsc-dossier-lead{max-width:760px;color:#c3d8d3;line-height:1.9;font-size:15px}
+.rsc-music-links{display:flex;gap:12px;flex-wrap:wrap;margin:24px 0}
+.rsc-music-links a{border:1px solid #9ce6d080;border-radius:60px;padding:12px 18px;font-size:11px;letter-spacing:.12em}
+.rsc-music-links a:hover{background:#a6e9d7;color:#06120e}
+.rsc-editorial{display:grid;grid-template-columns:1.4fr 1fr;gap:16px;margin:35px 0}
+.rsc-editorial article{border:1px solid #ffffff30;background:linear-gradient(150deg,#132824,#07100e);padding:clamp(22px,3vw,38px);min-height:260px}
+.rsc-editorial h3{font:900 clamp(35px,5vw,62px)/.92 'Barlow Condensed',sans-serif;margin:25px 0 14px}
+.rsc-editorial p{color:#b6d0c7;line-height:1.8;font-size:13px}
+.rsc-editorial a{display:inline-block;margin-top:15px;border-bottom:1px solid #90ddcb;padding-bottom:5px;color:#a3e8d8;font-size:12px}
+.rsc-frequency-search{background:#081514;color:#f5fffc;border:1px solid #9ce6d059;padding:15px 17px;width:100%;margin:24px 0;font:inherit}
+.rsc-frequency article[hidden]{display:none}
+.rsc-vault-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px;margin:35px 0}
+.rsc-vault-panel{min-height:310px;padding:30px;background:radial-gradient(ellipse at 50% 0%,#6652383b,transparent 60%),linear-gradient(145deg,#1a1a17,#080a09);border:1px solid #e4c58b4a}
+.rsc-vault-panel h3{font:900 clamp(35px,4.5vw,58px)/.92 'Barlow Condensed',sans-serif;margin:50px 0 20px}
+.rsc-vault-panel p{color:#d2cab9;font-size:13px;line-height:1.8}
+.rsc-verification-note{border-left:2px solid #94d8c4;padding:12px 18px;margin:18px 0;color:#c0d6d0;font-size:12px;line-height:1.8}
+.rsc-artist-letters{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.rsc-artist-letters button{background:#0c2420;color:#c9f5e9;border:1px solid #9ce6d05a;border-radius:40px;padding:8px 13px;font:inherit;font-size:11px;cursor:pointer}
+.rsc-artist-letters button[aria-pressed=true]{background:#a5e6d5;color:#071310}
+.rsc-artist-tile{transition:transform .2s,border-color .2s}
+.rsc-artist-tile:hover{transform:translateY(-4px)}
+@media(max-width:800px){.rsc-editorial{grid-template-columns:1fr}.rsc-vault-grid{grid-template-columns:1fr}.rsc-vault-panel{min-height:230px}}
+@media(prefers-reduced-motion:reduce){.rsc-artist-tile{transition:none}}
