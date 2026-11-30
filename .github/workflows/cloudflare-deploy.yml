@@ -1,0 +1,35 @@
+name: Deploy Radarverse to Cloudflare
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check Cloudflare credentials
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          test -n "$CLOUDFLARE_API_TOKEN" || { echo "::error::Missing CLOUDFLARE_API_TOKEN repository secret"; exit 1; }
+          test -n "$CLOUDFLARE_ACCOUNT_ID" || { echo "::error::Missing CLOUDFLARE_ACCOUNT_ID repository secret"; exit 1; }
+      - name: Deploy static site
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: deploy --config wrangler.jsonc
+      - name: Verify public deployment
+        run: |
+          curl --fail --location --retry 5 --retry-delay 4 --max-time 30 --silent --show-error \
+            -H 'User-Agent: RSC-Radarverse-Deployment-Check/1.0' \
+            https://rsc-radarverse.gvsn5w7crk.workers.dev/ -o /tmp/radarverse.html
+          grep -qi 'Radar Space Coterie\|Radarverse' /tmp/radarverse.html
+          curl --fail --location --max-time 30 --silent --show-error \
+            -H 'User-Agent: RSC-Radarverse-Deployment-Check/1.0' \
+            https://rsc-radarverse.gvsn5w7crk.workers.dev/artist-photography.js -o /tmp/artist-photography.js
+          grep -q 'y-rkk' /tmp/artist-photography.js
