@@ -34,3 +34,34 @@ document.addEventListener("DOMContentLoaded",()=>{
  const heading=document.querySelector("#discover h2");if(heading)heading.insertAdjacentHTML("afterend",'<div class="rsc-subnav"><a href="#discover">THE RADAR</a><a href="#editorial">THE FREQUENCY</a><a href="#awards">THE VAULT</a><a href="#contact">GET ON THE RADAR</a></div>');
  const foot=document.querySelector(".footer span:last-child");if(foot)foot.textContent="THE RADARVERSE / FOUNDING ERA 2026";
 });
+
+/* RSC cinematic refinement: scroll-controlled motion, scene depth and keyboard navigation */
+document.addEventListener("DOMContentLoaded",()=>{
+const st=document.createElement("style");st.textContent=`
+:root{--rsc-depth:0px;--rsc-glow:0.3}
+#rscDescent{overflow:hidden}
+#rscDescent .rsc-stage{perspective:1100px}
+#rscDescent .rsc-stage::before{content:"";position:absolute;inset:-15%;pointer-events:none;opacity:.65;transform:translate3d(0,var(--scene-shift,0px),0);background-image:radial-gradient(2px 2px at 12% 19%,#ffffff9a 98%,transparent),radial-gradient(1px 1px at 79% 35%,#9ddfff 98%,transparent),radial-gradient(1px 1px at 45% 83%,#ffffffa0 98%,transparent);background-size:310px 380px;will-change:transform}
+#rscDescent .rsc-stage:nth-child(2)::after{content:"";position:absolute;inset:35% -20% -20%;background:radial-gradient(ellipse at 20% 80%,#e2f6f6bb 0 14%,transparent 42%),radial-gradient(ellipse at 75% 90%,#c4e5e7b0 0 17%,transparent 48%);filter:blur(18px);transform:translateY(var(--cloud-shift,0px));pointer-events:none}
+#rscDescent .rsc-stage:nth-child(3)::after{content:"";position:absolute;inset:auto -10% 0;height:33%;background:linear-gradient(transparent,#07110e),repeating-linear-gradient(115deg,#1e332c 0 13px,#0b1c16 15px 31px);clip-path:polygon(0 55%,14% 30%,29% 58%,43% 22%,60% 49%,78% 18%,100% 44%,100% 100%,0 100%);pointer-events:none}
+#rscDescent .rsc-stage:nth-child(4)::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 90px 50px #000,inset 0 0 190px 70px #010706;pointer-events:none}
+#rscDescent .rsc-stage:nth-child(5)::after{content:"";position:absolute;width:min(68vw,560px);aspect-ratio:1;border-radius:50%;border:1px solid #8ce8d566;box-shadow:0 0 95px #5cd5bc25,inset 0 0 70px #4bbca522;pointer-events:none}
+#rscDescent .rsc-stage h2{z-index:2;text-shadow:0 5px 35px #0009}
+#rscDescent .rsc-stage .pill{z-index:3}
+.rsc-scroll-meter{position:fixed;z-index:35;top:0;left:0;height:2px;background:linear-gradient(90deg,#88cffa,#8ce8d5);width:0;pointer-events:none}
+.rsc-skip{position:fixed;bottom:22px;right:22px;z-index:25;background:#061413d9;border:1px solid #8ce8d588;border-radius:30px;color:#d8f8f2;padding:9px 15px;font-size:10px;letter-spacing:.09em;backdrop-filter:blur(8px)}
+.rsc-skip:hover{background:#8ce8d5;color:#05100e}
+.rsc-file-search{width:100%;margin-top:25px;padding:14px 18px;border:1px solid #8ce8d55e;background:#071315;color:white;font:inherit}
+.rsc-file-search::placeholder{color:#98b4b4}
+.rsc-artist-tile[hidden]{display:none}
+@media(prefers-reduced-motion:reduce){#rscDescent .rsc-stage::before,#rscDescent .rsc-stage::after{transform:none!important}.rsc-scroll-meter{display:none}}
+`;document.head.append(st);
+const meter=document.createElement("div");meter.className="rsc-scroll-meter";meter.setAttribute("aria-hidden","true");document.body.append(meter);
+const section=document.getElementById("rscDescent");
+const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+let queued=false;
+function frame(){queued=false;const root=document.documentElement;const max=root.scrollHeight-innerHeight;meter.style.width=(max>0?scrollY/max*100:0)+"%";if(section&&!reduce){section.querySelectorAll(".rsc-stage").forEach(el=>{const rect=el.getBoundingClientRect();if(rect.bottom<0||rect.top>innerHeight)return;const ratio=(rect.top+rect.height/2-innerHeight/2)/innerHeight;el.style.setProperty("--scene-shift",Math.round(ratio*-38)+"px");el.style.setProperty("--cloud-shift",Math.round(ratio*-85)+"px")})}}
+function onScroll(){if(!queued){queued=true;requestAnimationFrame(frame)}}addEventListener("scroll",onScroll,{passive:true});addEventListener("resize",onScroll,{passive:true});frame();
+if(section){const skip=document.createElement("a");skip.href="#discover";skip.className="rsc-skip";skip.textContent="SKIP DESCENT ↘";skip.setAttribute("aria-label","Skip cinematic descent and explore the artists");document.body.append(skip);const obs=new IntersectionObserver(es=>{es.forEach(e=>{skip.hidden=!e.isIntersecting})},{threshold:.03});obs.observe(section);skip.hidden=true}
+const grid=document.getElementById("rscArtistGrid");if(grid){const input=document.createElement("input");input.className="rsc-file-search";input.type="search";input.setAttribute("aria-label","Search founding artists");input.placeholder="SEARCH THE FOUNDING FIFTEEN...";grid.before(input);input.addEventListener("input",()=>{const q=input.value.toLocaleLowerCase().trim();grid.querySelectorAll(".rsc-artist-tile").forEach(el=>{el.hidden=!el.textContent.toLocaleLowerCase().includes(q)})})}
+});
