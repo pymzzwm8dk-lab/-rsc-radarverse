@@ -39,3 +39,21 @@
 #rscCinema .cinema-door em{font-size:13px;color:#d6e6df;font-style:normal;z-index:1;margin-top:16px}
 @media(max-width:750px){#rscCinema .cinema-doors{grid-template-columns:1fr}#rscCinema .cinema-door{min-height:310px}#rscCinema .cinema-planet{top:20%;width:85vw}#rscCinema .cinema-copy{padding:25px}#rscCinema .cinema-num{top:25px}#rscCinema .cinema-side{bottom:24px}}
 @media(prefers-reduced-motion:reduce){#rscCinema .cinema-copy,#rscCinema .cinema-planet,#rscCinema .cinema-rings,#rscCinema .cinema-cloud{transform:none!important;opacity:1!important}#rscCinema .cinema-planet{transform:translateX(-50%)!important}#rscCinema .cinema-door{transition:none}}
+
+/* Cinematic environment renderer v2: canvas is the visual stage, not the old CSS stand-ins */
+#rscCinema .cinema-scene canvas{z-index:0;pointer-events:none}
+#rscCinema .cinema-planet,#rscCinema .cinema-cloud,#rscCinema .cinema-horizon,#rscCinema .cinema-rings,#rscCinema .cinema-portal{display:none!important}
+#rscCinema .cinema-scene::after{z-index:1;background:linear-gradient(180deg,rgba(1,5,9,.24),transparent 24%,rgba(1,6,8,.12) 65%,rgba(1,6,8,.65));}
+#rscCinema .cinema-copy{z-index:3;max-width:740px;text-shadow:0 2px 28px #010908ad}
+#rscCinema .cinema-copy h2{font-size:clamp(56px,11vw,132px);line-height:.9;letter-spacing:-.035em;overflow-wrap:normal}
+#rscCinema .cinema-copy p{max-width:380px;font-size:clamp(13px,1.3vw,16px);line-height:1.6}
+#rscCinema .cinema-num,#rscCinema .cinema-side{z-index:3}
+@media(max-width:750px){
+ #rscCinema .cinema-copy{padding:20px 22px;max-width:100%}
+ #rscCinema .cinema-copy h2{font-size:clamp(53px,14vw,88px);margin:16px auto}
+ #rscCinema .cinema-kicker{font-size:9px;letter-spacing:.22em}
+ #rscCinema .cinema-copy p{max-width:290px;margin:16px auto;font-size:13px}
+ #rscCinema .cinema-scene{min-height:100svh}
+ #rscCinema .cinema-num{left:18px}
+ #rscCinema .cinema-side{right:18px}
+}
