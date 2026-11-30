@@ -30,6 +30,25 @@ jobs:
             find dist -type f -size +25M
             exit 1
           fi
+      - name: Validate website assets and JavaScript
+        run: |
+          set -e
+          for script in dist/*.js; do
+            node --check "$script"
+          done
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          html=Path('dist/index.html').read_text()
+          assets=set(re.findall(r'(?:src|href)=["\\\']([^"\\\']+\\.(?:js|css|webp|png|jpg|jpeg|svg))["\\\']',html))
+          missing=[name for name in assets if not (Path('dist')/name).is_file()]
+          if missing:
+              raise SystemExit('Missing referenced assets: '+', '.join(missing))
+          for name in ['rscArtistGrid','rscArtistProfile','rscSubmit','awards']:
+              if name not in html:
+                  raise SystemExit('Missing critical page element: '+name)
+          print('Validated',len(assets),'referenced assets and critical UI anchors')
+          PY
       - name: Deploy static site
         uses: cloudflare/wrangler-action@v3
         with:
