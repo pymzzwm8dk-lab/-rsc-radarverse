@@ -1,0 +1,41 @@
+name: Radarverse quality checks
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validate JavaScript syntax
+        run: |
+          for file in radarverse.js cinematic.js editorial.js artist-research.js artist-profiles.js artist-photography.js; do
+            node --check "$file"
+          done
+      - name: Verify required website assets and artists
+        run: |
+          node - <<'NODE'
+          const fs=require('fs');
+          const html=fs.readFileSync('index.html','utf8');
+          const required=['radarverse.js','cinematic.js','cinematic.css','editorial.js','editorial.css','artist-research.js','artist-profiles.js','artist-photography.js'];
+          for(const name of required){
+            if(!fs.existsSync(name)||!html.includes(name))throw Error('Missing or unlinked asset: '+name);
+          }
+          const source=fs.readFileSync('artist-research.js','utf8').replace(/^window\.RSC_RESEARCH=/,'').replace(/;\s*$/,'');
+          const data=JSON.parse(source);
+          if(data.artists.length!==15)throw Error('Expected exactly 15 artists');
+          const slugs=new Set(data.artists.map(x=>x.slug));
+          if(slugs.size!==15)throw Error('Duplicate artist slug');
+          for(const [a,b] of data.connections)if(!slugs.has(a)||!slugs.has(b))throw Error('Invalid connection: '+a+' '+b);
+          console.log('Validated',slugs.size,'artists and',data.connections.length,'connections');
+          NODE
+      - name: Check published site availability
+        continue-on-error: true
+        run: |
+          curl --fail --location --retry 2 --max-time 20 --silent --show-error \
+            https://rsc-radarverse.gvsn5w7crk.workers.dev/ -o /tmp/radarverse.html
+          grep -qi 'Radar Space Coterie\|Radarverse' /tmp/radarverse.html
